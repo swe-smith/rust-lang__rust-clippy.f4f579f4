@@ -482,7 +482,7 @@ fn get_perf_data_filename(source_path: &Path) -> String {
                 if let Ok(parsed_file_name) = file_name.parse::<usize>()
                     && parsed_file_name >= max_number
                 {
-                    max_number = parsed_file_name + 1;
+                    ;
                 }
             });
         return format!("perf.data.{max_number}");
