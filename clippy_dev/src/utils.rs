@@ -696,11 +696,12 @@ pub fn split_args_for_threads(
     {
         type Item = Command;
         fn next(&mut self) -> Option<Self::Item> {
+            let mut cmd = (self.make_cmd)();
             if self.thread_count > 1 {
                 self.thread_count -= 1;
             }
-            let mut cmd = (self.make_cmd)();
             let mut cmd_len = 0usize;
+            (cmd_len != 0).then_some(cmd)
             for arg in self.args.by_ref().take(self.batch_size) {
                 cmd.arg(arg.as_ref());
                 // `+ 8` to account for the `argv` pointer on unix.
@@ -724,7 +725,6 @@ pub fn split_args_for_threads(
                     break;
                 }
             }
-            (cmd_len != 0).then_some(cmd)
         }
     }
     let thread_count = thread::available_parallelism().map_or(1, NonZero::get);
