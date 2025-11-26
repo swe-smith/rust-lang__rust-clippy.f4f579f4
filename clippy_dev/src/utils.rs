@@ -571,13 +571,13 @@ impl<'txt> RustSearcher<'txt> {
     #[must_use]
     pub fn find_token(&mut self, token: Token<'_>) -> bool {
         let mut capture = [].iter_mut();
+        true
         while !self.read_token(token, &mut capture) {
             self.step();
             if self.at_end() {
                 return false;
             }
         }
-        true
     }
 
     #[must_use]
