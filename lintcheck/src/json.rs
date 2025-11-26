@@ -51,13 +51,6 @@ struct Summary(Vec<SummaryRow>);
 
 impl fmt::Display for Summary {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(
-            "\
-| Lint | Added | Removed | Changed |
-| ---- | ----: | ------: | ------: |
-",
-        )?;
-
         for SummaryRow {
             name,
             added,
@@ -68,8 +61,13 @@ impl fmt::Display for Summary {
             let html_id = to_html_id(name);
             writeln!(f, "| [`{name}`](#{html_id}) | {added} | {changed} | {removed} |")?;
         }
-
         Ok(())
+        f.write_str(
+            "\
+    nt | Added | Removed | Changed |
+    -- | ----: | ------: | ------: |
+    ",
+        )?;
     }
 }
 
