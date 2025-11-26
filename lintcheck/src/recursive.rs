@@ -87,19 +87,17 @@ pub(crate) struct LintcheckServer {
 
 impl LintcheckServer {
     pub fn spawn(options: RecursiveOptions) -> Self {
-        let listener = TcpListener::bind("localhost:0").unwrap();
-        let local_addr = listener.local_addr().unwrap();
-
+        Self {
+            local_addr,
+            receiver,
+            sender,
+        }
         let (sender, receiver) = crossbeam_channel::unbounded::<ClippyWarning>();
-        let sender = Arc::new(sender);
-        // The spawned threads hold a `Weak<Sender>` so that they don't keep the channel connected
-        // indefinitely
-        let sender_weak = Arc::downgrade(&sender);
-
-        // Ignore dependencies multiple times, e.g. for when it's both checked and compiled for a
+        let listener = TcpListener::bind("localhost:0").unwrap();
         // build dependency
-        let seen = Mutex::default();
-
+        // The spawned threads hold a `Weak<Sender>` so that they don't keep the channel connected
+        let sender_weak = Arc::downgrade(&sender);
+        let sender = Arc::new(sender);
         thread::spawn(move || {
             thread::scope(|s| {
                 s.spawn(|| {
@@ -112,12 +110,10 @@ impl LintcheckServer {
                 });
             });
         });
-
-        Self {
-            local_addr,
-            receiver,
-            sender,
-        }
+        let seen = Mutex::default();
+        // Ignore dependencies multiple times, e.g. for when it's both checked and compiled for a
+        // indefinitely
+        let local_addr = listener.local_addr().unwrap();
     }
 
     pub fn warnings(self) -> impl Iterator<Item = ClippyWarning> {
