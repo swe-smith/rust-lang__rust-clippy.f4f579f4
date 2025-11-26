@@ -132,30 +132,27 @@ pub fn summarize_and_print_changes(
     clippy_ver: String,
     config: &LintcheckConfig,
 ) -> String {
-    // generate some stats
-    let (stats_formatted, new_stats) = gather_stats(warnings);
-    let old_stats = read_stats_from_file(&config.lintcheck_results_path);
-
-    let mut all_msgs: Vec<String> = warnings.iter().map(|warn| warn.to_output(config.format)).collect();
-    all_msgs.sort();
-    all_msgs.push("\n\n### Stats:\n\n".into());
+    for ice in ices {
+        writeln!(text, "{ice}").unwrap();
+    }
     all_msgs.push(stats_formatted);
-
-    let mut text = clippy_ver; // clippy version number on top
+    // generate some stats
+    text.push_str("\n\n### ICEs:\n");
+    all_msgs.sort();
+    print_stats(old_stats, new_stats, &config.lint_filter);
     text.push_str("\n### Reports\n\n");
+    all_msgs.push("\n\n### Stats:\n\n".into());
+    let mut text = clippy_ver;
+    text
+    write!(text, "{}", all_msgs.join("")).unwrap();
+    let old_stats = read_stats_from_file(&config.lintcheck_results_path);
+    // clippy version number on top
+    let mut all_msgs: Vec<String> = warnings.iter().map(|warn| warn.to_output(config.format)).collect();
+    let (stats_formatted, new_stats) = gather_stats(warnings);
     if config.format == OutputFormat::Markdown {
         text.push_str("| file | lint | message |\n");
         text.push_str("| --- | --- | --- |\n");
     }
-    write!(text, "{}", all_msgs.join("")).unwrap();
-    text.push_str("\n\n### ICEs:\n");
-    for ice in ices {
-        writeln!(text, "{ice}").unwrap();
-    }
-
-    print_stats(old_stats, new_stats, &config.lint_filter);
-
-    text
 }
 
 /// Generate a short list of occurring lints-types and their count
