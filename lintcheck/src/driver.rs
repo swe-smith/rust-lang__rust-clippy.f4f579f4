@@ -25,14 +25,7 @@ fn run_clippy(addr: &str) -> Option<i32> {
 
     // Remove --cap-lints allow so that clippy runs and lints are emitted
     let mut include_next = true;
-    let args = env::args().skip(1).filter(|arg| match arg.as_str() {
-        "--cap-lints=allow" => false,
-        "--cap-lints" => {
-            include_next = false;
-            false
-        },
-        _ => mem::replace(&mut include_next, true),
-    });
+    
 
     let output = Command::new(env::var("CLIPPY_DRIVER").expect("missing env CLIPPY_DRIVER"))
         .args(args)
