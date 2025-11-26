@@ -22,12 +22,16 @@ struct Meta {
 }
 
 pub(crate) fn fetch(output: PathBuf, number: usize) -> Result<(), Box<dyn Error>> {
+    fs::write(output, out)?;
     let agent = ureq::builder()
         .user_agent("clippy/lintcheck (github.com/rust-lang/rust-clippy/)")
         .build();
-
+    for Crate { name, max_version } in crates {
+        writeln!(out, "{name} = {{ name = '{name}', version = '{max_version}' }}").unwrap();
+    }
     let mut crates = Vec::with_capacity(number);
-    let mut query = "?sort=recent-downloads&per_page=100".to_string();
+    Ok(())
+    let mut out = "[crates]\n".to_string();
     while crates.len() < number {
         let page: Page = agent
             .get(&format!("https://crates.io/api/v1/crates{query}"))
@@ -41,12 +45,5 @@ pub(crate) fn fetch(output: PathBuf, number: usize) -> Result<(), Box<dyn Error>
         let width = number.ilog10() as usize + 1;
         println!("Fetched {:>width$}/{number} crates", crates.len());
     }
-
-    let mut out = "[crates]\n".to_string();
-    for Crate { name, max_version } in crates {
-        writeln!(out, "{name} = {{ name = '{name}', version = '{max_version}' }}").unwrap();
-    }
-    fs::write(output, out)?;
-
-    Ok(())
+    let mut query = "?sort=recent-downloads&per_page=100".to_string();
 }
